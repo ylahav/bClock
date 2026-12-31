@@ -5,7 +5,7 @@
 .DESCRIPTION
     Runs the Flutter release build, then compiles installer\bclock.iss with
     Inno Setup 6, stamping the version from pubspec.yaml. Output:
-    build\installer\bClock_Setup_<version>.exe
+    dist\bClock-<version>-windows-x64-setup.exe
 
     CI runs this same script, so a local build matches the CI artifact.
 
@@ -61,7 +61,7 @@ try {
     & $iscc /Q "/DAppVersion=$version" installer\bclock.iss
     if ($LASTEXITCODE) { throw "Inno Setup failed ($LASTEXITCODE)." }
 
-    $setup = Resolve-Path "build\installer\bClock_Setup_$version.exe"
+    $setup = Resolve-Path "dist\bClock-$version-windows-x64-setup.exe"
     $mb = [math]::Round((Get-Item $setup).Length / 1MB, 1)
     Write-Host "Installer: $setup ($mb MB)"
 }

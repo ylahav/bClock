@@ -5,7 +5,7 @@
 ; which runs `flutter build windows --release`, then
 ; `iscc /DAppVersion=<pubspec version> installer\bclock.iss`.
 ;
-; Output: build\installer\bClock_Setup_<version>.exe
+; Output: dist\bClock-<version>-windows-x64-setup.exe
 ;
 ; Installs per user by default (no admin prompt) into
 ; %LOCALAPPDATA%\Programs\bClock; the user can opt into all-users instead.
@@ -31,8 +31,8 @@ PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-OutputDir=..\build\installer
-OutputBaseFilename=bClock_Setup_{#AppVersion}
+OutputDir=..\dist
+OutputBaseFilename=bClock-{#AppVersion}-windows-x64-setup
 SetupIconFile=..\windows\runner\resources\app_icon.ico
 UninstallDisplayIcon={app}\{#AppExe}
 WizardStyle=modern

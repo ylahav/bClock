@@ -4,7 +4,7 @@
 #   ./installer/build_dmg.sh [--skip-build]
 #
 # --skip-build reuses the existing `flutter build macos --release`.
-# Output: build/installer/bClock_<pubspec version>.dmg, which opens to
+# Output: dist/bClock-<pubspec version>-macos.dmg, which opens to
 # bClock.app next to an Applications shortcut. CI runs this same script.
 #
 # The app is only ad-hoc signed: there is no Apple Developer ID yet, so
@@ -39,8 +39,8 @@ mkdir "$work/bClock"
 ditto "$app" "$work/bClock/bClock.app"
 ln -s /Applications "$work/bClock/Applications"
 
-mkdir -p build/installer
-dmg=build/installer/bClock_$version.dmg
+mkdir -p dist
+dmg=dist/bClock-$version-macos.dmg
 # hdiutil sometimes fails with "Resource busy" on CI; try a few times.
 for attempt in 1 2 3; do
   if hdiutil create -volname bClock -srcfolder "$work/bClock" -fs HFS+ \

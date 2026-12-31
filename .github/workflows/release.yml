@@ -76,9 +76,9 @@ jobs:
           cat > notes.md <<'NOTES'
           | System | Download |
           |---|---|
-          | Windows 10 or 11 | `bClock_Setup_@VERSION@.exe` |
-          | macOS 12 or later | `bClock_@VERSION@.dmg` |
-          | Ubuntu 24.04 or later, Debian 13 or later (x64) | `bclock_@VERSION@_amd64.deb` |
+          | Windows 10 or 11 | `bClock-@VERSION@-windows-x64-setup.exe` |
+          | macOS 12 or later | `bClock-@VERSION@-macos.dmg` |
+          | Ubuntu 24.04 or later, Debian 13 or later (x64) | `bClock-@VERSION@-linux-amd64.deb` |
 
           The installers are not code-signed yet, so the first launch needs a confirmation:
 
@@ -91,8 +91,8 @@ jobs:
           [[ "$VERSION" != *-* ]] || prerelease=(--prerelease)
           # Named one by one, so a missing installer stops the release.
           gh release create "$GITHUB_REF_NAME" \
-            "installers/bClock_Setup_$VERSION.exe" \
-            "installers/bClock_$VERSION.dmg" \
-            "installers/bclock_${VERSION}_amd64.deb" \
+            "installers/bClock-$VERSION-windows-x64-setup.exe" \
+            "installers/bClock-$VERSION-macos.dmg" \
+            "installers/bClock-$VERSION-linux-amd64.deb" \
             --title "bClock $VERSION" --notes-file notes.md --generate-notes --verify-tag \
             "${prerelease[@]}"

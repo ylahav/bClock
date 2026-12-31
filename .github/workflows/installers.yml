@@ -49,7 +49,7 @@ jobs:
       - name: Install and uninstall it
         shell: pwsh
         run: |
-          $setup = Get-Item build\installer\*.exe
+          $setup = Get-Item dist\*.exe
           $dir = "$env:RUNNER_TEMP\bClock"
           $p = Start-Process $setup -Wait -PassThru -ArgumentList `
             '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER', "/DIR=$dir"
@@ -64,7 +64,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: bclock-setup-${{ github.sha }}
-          path: build/installer/*.exe
+          path: dist/*.exe
           if-no-files-found: error
           retention-days: 14
 
@@ -113,7 +113,7 @@ jobs:
       # timeout ends a healthy app with 124; anything else means it quit.
       - name: Install, start and remove it
         run: |
-          sudo apt-get install -y ./build/installer/*.deb
+          sudo apt-get install -y ./dist/*.deb
           desktop-file-validate /usr/share/applications/io.github.ylahav.bclock.desktop
           code=0
           timeout 15 xvfb-run -a dbus-run-session -- bclock || code=$?
@@ -124,7 +124,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: bclock-deb-${{ github.sha }}
-          path: build/installer/*.deb
+          path: dist/*.deb
           if-no-files-found: error
           retention-days: 14
 
@@ -161,7 +161,7 @@ jobs:
       - name: Install and start it
         run: |
           mnt=$RUNNER_TEMP/dmg
-          hdiutil attach build/installer/*.dmg -nobrowse -readonly -mountpoint "$mnt"
+          hdiutil attach dist/*.dmg -nobrowse -readonly -mountpoint "$mnt"
           [ -L "$mnt/Applications" ]
           ditto "$mnt/bClock.app" /Applications/bClock.app
           hdiutil detach "$mnt"
@@ -175,6 +175,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: bclock-dmg-${{ github.sha }}
-          path: build/installer/*.dmg
+          path: dist/*.dmg
           if-no-files-found: error
           retention-days: 14

@@ -4,7 +4,7 @@
 #   ./installer/build_deb.sh [--skip-build]
 #
 # --skip-build reuses the existing `flutter build linux --release`.
-# Output: build/installer/bclock_<pubspec version>_<arch>.deb
+# Output: dist/bClock-<pubspec version>-linux-<arch>.deb
 # Needs dpkg-dev and patchelf. CI runs this same script.
 #
 # The package needs at least the glibc and libraries of the system it was
@@ -98,8 +98,8 @@ Description: minimalist desktop clock
  bClock is running, which includes when it is hidden in the tray.
 CONTROL
 
-mkdir -p build/installer
-deb=build/installer/bclock_${version}_${arch}.deb
+mkdir -p dist
+deb=dist/bClock-$version-linux-$arch.deb
 # xz, not Ubuntu's zstd default, so older dpkg versions can read it.
 dpkg-deb --root-owner-group -Zxz --build "$root" "$deb" >/dev/null
 echo "Installer: $deb ($(du -h "$deb" | cut -f1))"

@@ -21,9 +21,9 @@ files are attached to each
 
 | System | File | Install |
 |---|---|---|
-| Windows 10 or 11 | `bClock_Setup_<version>.exe` | Run it. Installs for the current user, without an admin prompt. |
-| macOS 12 or later | `bClock_<version>.dmg` | Open it and drag bClock to Applications. |
-| Ubuntu 24.04 or later, Debian 13 or later (x64) | `bclock_<version>_amd64.deb` | `sudo apt install ./bclock_<version>_amd64.deb` |
+| Windows 10 or 11 | `bClock-<version>-windows-x64-setup.exe` | Run it. Installs for the current user, without an admin prompt. |
+| macOS 12 or later | `bClock-<version>-macos.dmg` | Open it and drag bClock to Applications. |
+| Ubuntu 24.04 or later, Debian 13 or later (x64) | `bClock-<version>-linux-amd64.deb` | `sudo apt install ./bClock-<version>-linux-amd64.deb` |
 
 The installers aren't code-signed yet, so the first launch needs a
 confirmation:
@@ -105,13 +105,13 @@ flutter run -d windows   # or macos, linux
 | Linux installer (`.deb`) | `./installer/build_deb.sh` |
 
 The Windows release build lands in `build\windows\x64\runner\Release\`, and
-every installer in `build/installer/`. Each installer has to be built on its
+every installer in `dist/`, which git ignores and which keeps older versions. Each installer has to be built on its
 own system. CI builds and test-installs all three on every push to `main`
 (artifacts `bclock-setup-<sha>`, `bclock-dmg-<sha>` and `bclock-deb-<sha>`).
 
 **Windows installer.** [`installer/bclock.iss`](installer/bclock.iss)
 packages the release build with [Inno Setup 6](https://jrsoftware.org/isinfo.php)
-into `build\installer\bClock_Setup_<version>.exe`.
+into `dist\bClock-<version>-windows-x64-setup.exe`.
 [`installer/build.ps1`](installer/build.ps1) does it in one step: it runs the
 release build, then compiles the installer with the version from
 `pubspec.yaml` (`-SkipBuild` reuses an existing build). It installs per user without an admin
