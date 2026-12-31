@@ -13,9 +13,11 @@ UI kit.
 
 ## Download
 
-Get the installer for your system from the
-[latest release](https://github.com/ylahav/bClock/releases/latest).
-Releases up to 1.2.2 have the Windows installer only.
+Get the installer for your system from
+[bonimba.co.il/files/bclock](https://bonimba.co.il/files/bclock). The same
+files are attached to each
+[GitHub release](https://github.com/ylahav/bClock/releases); releases up to
+1.2.2 have the Windows installer only.
 
 | System | File | Install |
 |---|---|---|
