@@ -28,8 +28,9 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Push-Location $root
 try {
-    # Version from pubspec.yaml; the build number after '+' is dropped.
-    $match = Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9.]+)'
+    # Version from pubspec.yaml, with any test suffix (1.3.0-rc.1); the build
+    # number after '+' is dropped.
+    $match = Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9][0-9A-Za-z.-]*)'
     if (-not $match) { throw 'No version found in pubspec.yaml.' }
     $version = $match.Matches[0].Groups[1].Value
     Write-Host "bClock $version"

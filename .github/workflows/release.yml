@@ -29,7 +29,7 @@ jobs:
       - name: Check the tag matches the pubspec version
         id: version
         run: |
-          version=$(sed -nE 's/^version:[[:space:]]*([0-9.]+).*/\1/p' pubspec.yaml)
+          version=$(sed -nE 's/^version:[[:space:]]*([0-9][0-9A-Za-z.-]*).*/\1/p' pubspec.yaml)
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "Tag $GITHUB_REF_NAME does not match pubspec version $version." >&2
             exit 1
@@ -86,9 +86,13 @@ jobs:
           - **macOS:** open bClock once and close the warning, then choose **Open Anyway** in **System Settings > Privacy & Security**.
           NOTES
           sed -i "s/@VERSION@/$VERSION/g" notes.md
+          # A version with a suffix (1.3.0-rc.1) is a test build: not "latest".
+          prerelease=()
+          [[ "$VERSION" != *-* ]] || prerelease=(--prerelease)
           # Named one by one, so a missing installer stops the release.
           gh release create "$GITHUB_REF_NAME" \
             "installers/bClock_Setup_$VERSION.exe" \
             "installers/bClock_$VERSION.dmg" \
             "installers/bclock_${VERSION}_amd64.deb" \
-            --title "bClock $VERSION" --notes-file notes.md --generate-notes --verify-tag
+            --title "bClock $VERSION" --notes-file notes.md --generate-notes --verify-tag \
+            "${prerelease[@]}"

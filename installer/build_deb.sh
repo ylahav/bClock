@@ -21,8 +21,9 @@ case "${1:-}" in
   *) echo "Usage: $0 [--skip-build]" >&2; exit 2 ;;
 esac
 
-# Version from pubspec.yaml; the build number after '+' is dropped.
-version=$(sed -nE 's/^version:[[:space:]]*([0-9.]+).*/\1/p' pubspec.yaml)
+# Version from pubspec.yaml, with any test suffix (1.3.0-rc.1); the build
+# number after '+' is dropped.
+version=$(sed -nE 's/^version:[[:space:]]*([0-9][0-9A-Za-z.-]*).*/\1/p' pubspec.yaml)
 [ -n "$version" ] || { echo 'No version found in pubspec.yaml.' >&2; exit 1; }
 
 $skip_build || flutter build linux --release
@@ -76,11 +77,13 @@ depends=$(cd "$work" && dpkg-shlibdeps -O --warnings=0 --ignore-missing-info \
   "-l$lib/lib" "${elfs[@]}" | sed -n 's/^shlibs:Depends=//p')
 [ -n "$depends" ] || { echo 'dpkg-shlibdeps found nothing.' >&2; exit 1; }
 
+# In a Debian version '~' sorts before the final release; '-' would sort after.
+#
 # GStreamer loads its plugins at run time, so shlibdeps can't see them:
 # without base and good, alarms are silent. libav is for M4A alarm files.
 cat > "$root/DEBIAN/control" <<CONTROL
 Package: bclock
-Version: $version
+Version: ${version/-/\~}
 Architecture: $arch
 Maintainer: Yair Lahav <6532627+ylahav@users.noreply.github.com>
 Installed-Size: $(du -sk "$root/usr" | cut -f1)

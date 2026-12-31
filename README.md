@@ -139,7 +139,8 @@ above stays the download for GitHub releases.
 **Releasing.** Set `version:` in `pubspec.yaml`, then tag that commit
 `v<version>` and push the tag. The release workflow checks that the tag
 matches the pubspec, builds the three installers, and publishes a GitHub
-Release with them attached.
+Release with them attached. A test build takes a suffix, such as
+`1.3.0-rc.1`, and is published as a pre-release.
 
 ## How alarms work
 

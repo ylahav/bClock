@@ -19,8 +19,9 @@ case "${1:-}" in
   *) echo "Usage: $0 [--skip-build]" >&2; exit 2 ;;
 esac
 
-# Version from pubspec.yaml; the build number after '+' is dropped.
-version=$(sed -nE 's/^version:[[:space:]]*([0-9.]+).*/\1/p' pubspec.yaml)
+# Version from pubspec.yaml, with any test suffix (1.3.0-rc.1); the build
+# number after '+' is dropped.
+version=$(sed -nE 's/^version:[[:space:]]*([0-9][0-9A-Za-z.-]*).*/\1/p' pubspec.yaml)
 [ -n "$version" ] || { echo 'No version found in pubspec.yaml.' >&2; exit 1; }
 
 $skip_build || flutter build macos --release
