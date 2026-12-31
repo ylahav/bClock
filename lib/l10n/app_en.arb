@@ -156,6 +156,22 @@
   "chimeHoursHint": "Hours of the day (0 to 23), both included",
   "chimeFrom": "From",
   "chimeUntil": "Until",
+  "sectionUpdates": "Updates",
+  "updateAuto": "Check for new versions automatically",
+  "updateAutoHint": "Asks bonimba.co.il once a day. Sends nothing about you or your computer.",
+  "updateCheckNow": "Check now",
+  "updateNone": "You have the latest version",
+  "updateFailed": "Couldn't check. Are you connected to the internet?",
+  "updateAvailable": "bClock {version} is available",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDownload": "Download",
+  "updateSkip": "Skip this version",
   "sectionLanguage": "Language",
   "language": "Language",
   "languageHint": "Language of the interface",

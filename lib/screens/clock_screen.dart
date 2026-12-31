@@ -6,8 +6,10 @@ import 'package:provider/provider.dart';
 import 'package:window_manager/window_manager.dart';
 import '../l10n/app_localizations.dart';
 import '../providers/app_provider.dart';
+import '../services/update_service.dart';
 import '../widgets/analog_clock.dart';
 import '../widgets/digital_clock.dart';
+import '../widgets/update_notice.dart';
 import 'settings_screen.dart';
 
 class ClockScreen extends StatefulWidget {
@@ -54,11 +56,13 @@ class _ClockScreenState extends State<ClockScreen> with WindowListener {
       setState(() => _now = DateTime.now());
     });
     windowManager.addListener(this);
+    UpdateService.instance.addListener(_onUpdateNotice);
   }
 
   @override
   void dispose() {
     windowManager.removeListener(this);
+    UpdateService.instance.removeListener(_onUpdateNotice);
     _timer.cancel();
     super.dispose();
   }
@@ -70,6 +74,8 @@ class _ClockScreenState extends State<ClockScreen> with WindowListener {
       WidgetsBinding.instance.addPostFrameCallback((_) => _fitWindowHeight());
     }
   }
+
+  void _onUpdateNotice() => setState(() {});
 
   @override
   void onWindowResize() {
@@ -210,6 +216,7 @@ class _ClockScreenState extends State<ClockScreen> with WindowListener {
     final p = context.watch<AppProvider>();
     final theme = context.plinth;
     final l = AppLocalizations.of(context);
+    final update = UpdateService.instance.notice;
 
     // Outer LayoutBuilder = the whole tab area, window width. The inner
     // one (body) is what's left after PlinthPage's padding and header;
@@ -269,6 +276,8 @@ class _ClockScreenState extends State<ClockScreen> with WindowListener {
             ),
           ),
         ],
+        // Counted in _pageChrome, so the window grows to make room for it.
+        below: update == null ? null : UpdateNotice(update: update),
         body: LayoutBuilder(
           builder: (context, constraints) {
             _pageChrome = Size(page.maxWidth - constraints.maxWidth,

@@ -381,6 +381,37 @@ class AppLocalizationsFr extends AppLocalizations {
   String get chimeUntil => 'À';
 
   @override
+  String get sectionUpdates => 'Mises à jour';
+
+  @override
+  String get updateAuto => 'Rechercher automatiquement les nouvelles versions';
+
+  @override
+  String get updateAutoHint =>
+      'Interroge bonimba.co.il une fois par jour. N\'envoie rien sur vous ni sur votre ordinateur.';
+
+  @override
+  String get updateCheckNow => 'Vérifier maintenant';
+
+  @override
+  String get updateNone => 'Vous avez la dernière version';
+
+  @override
+  String get updateFailed =>
+      'Vérification impossible. Êtes-vous connecté à Internet ?';
+
+  @override
+  String updateAvailable(String version) {
+    return 'bClock $version est disponible';
+  }
+
+  @override
+  String get updateDownload => 'Télécharger';
+
+  @override
+  String get updateSkip => 'Ignorer cette version';
+
+  @override
   String get sectionLanguage => 'Langue';
 
   @override

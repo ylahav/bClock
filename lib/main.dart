@@ -15,6 +15,7 @@ import 'services/mini_window.dart';
 import 'services/notification_service.dart';
 import 'services/timer_service.dart';
 import 'services/tray_service.dart';
+import 'services/update_service.dart';
 import 'theme/app_theme.dart';
 import 'screens/clock_screen.dart';
 import 'screens/stopwatch_screen.dart';
@@ -51,6 +52,7 @@ void main(List<String> args) async {
   await AlarmService.instance.load();
   TimerService.instance.navigatorKey = _navigatorKey;
   await TimerService.instance.load();
+  await UpdateService.instance.load();
   // Toasts for a ringing alarm or timer; without them the popup still rings.
   await NotificationService.instance.init();
 
@@ -66,6 +68,7 @@ void main(List<String> args) async {
     );
     AlarmService.instance.start();
     TimerService.instance.start();
+    UpdateService.instance.start();
     if (fireId != null) AlarmService.instance.fireById(fireId);
   });
   // Only one bClock runs per exe: the Windows runner folds a later launch

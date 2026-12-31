@@ -30,7 +30,6 @@ Nothing is queued. Pick from Later.
   switch tabs.
 - **Export stopwatch laps** as CSV.
 - **Start with Windows** setting (a per-user Startup entry; no admin needed).
-- **Automatic updates:** check GitHub Releases on launch.
 - **Timer scheduling warning:** the timer's task sync reports failure, but
   only alarms show a warning for it.
 
@@ -44,6 +43,9 @@ Nothing is queued. Pick from Later.
 
 ## Done
 
+- New-version check: asks bonimba.co.il once a day, and shows a notice with a
+  link to the download page. Shared with bPlayer and bFiles
+  (`lib/update_check.dart`); not in the Microsoft Store build.
 - Hourly chime: an optional bell on the hour, within chosen hours of the
   day, while bClock is running.
 - Mini mode: a small, frameless, always-on-top clock; drag to move,

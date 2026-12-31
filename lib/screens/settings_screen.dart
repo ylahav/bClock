@@ -9,6 +9,9 @@ import '../l10n/app_localizations.dart';
 import '../models/sound_options.dart';
 import '../providers/app_provider.dart';
 import '../services/alarm_service.dart';
+import '../services/update_service.dart';
+import '../update_check.dart';
+import '../widgets/update_notice.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -278,9 +281,110 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
 
+          // ── Updates ───────────────────────────────────────
+          // Not in the Microsoft Store build: the Store updates that one.
+          if (UpdateService.instance.available) ...[
+            const _Divider(),
+            _SectionHeader(l.sectionUpdates),
+            const _UpdateSettings(),
+          ],
+
           const SizedBox(height: 24),
         ],
       ),
+    );
+  }
+}
+
+// ── Updates ─────────────────────────────────────────────────
+
+/// The automatic check's switch, and Check now with its answer.
+class _UpdateSettings extends StatefulWidget {
+  const _UpdateSettings();
+
+  @override
+  State<_UpdateSettings> createState() => _UpdateSettingsState();
+}
+
+class _UpdateSettingsState extends State<_UpdateSettings> {
+  bool _checking = false;
+
+  /// What the last Check now said, unless it found a version (the notice
+  /// says that).
+  String Function(AppLocalizations l)? _answer;
+
+  Future<void> _checkNow() async {
+    setState(() {
+      _checking = true;
+      _answer = null;
+    });
+    String Function(AppLocalizations l)? answer;
+    try {
+      final found = await UpdateService.instance.checkNow();
+      if (!found) answer = (l) => l.updateNone;
+    } on UpdateCheckException {
+      answer = (l) => l.updateFailed;
+    }
+    if (!mounted) return;
+    setState(() {
+      _checking = false;
+      _answer = answer;
+    });
+    // This is the end of the list: scroll the answer into a short window.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Scrollable.ensureVisible(
+        context,
+        duration: const Duration(milliseconds: 200),
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final service = UpdateService.instance;
+    return ListenableBuilder(
+      listenable: service,
+      builder: (context, _) {
+        final update = service.notice;
+        final answer = _answer;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _SwitchBlock(
+              child: PlinthSwitch(
+                label: l.updateAuto,
+                description: l.updateAutoHint,
+                value: service.enabled,
+                onChanged: service.setEnabled,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 6, bottom: 14),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: PlinthButton(
+                  variant: PlinthVariant.light,
+                  loading: _checking,
+                  onPressed: _checkNow,
+                  child: Text(l.updateCheckNow),
+                ),
+              ),
+            ),
+            if (answer != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Semantics(
+                  liveRegion: true,
+                  child: PlinthText(answer(l), size: PlinthSize.sm),
+                ),
+              ),
+            if (update != null) UpdateNotice(update: update),
+          ],
+        );
+      },
     );
   }
 }

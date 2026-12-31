@@ -810,6 +810,60 @@ abstract class AppLocalizations {
   /// **'Until'**
   String get chimeUntil;
 
+  /// No description provided for @sectionUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Updates'**
+  String get sectionUpdates;
+
+  /// No description provided for @updateAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for new versions automatically'**
+  String get updateAuto;
+
+  /// No description provided for @updateAutoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks bonimba.co.il once a day. Sends nothing about you or your computer.'**
+  String get updateAutoHint;
+
+  /// No description provided for @updateCheckNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get updateCheckNow;
+
+  /// No description provided for @updateNone.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the latest version'**
+  String get updateNone;
+
+  /// No description provided for @updateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t check. Are you connected to the internet?'**
+  String get updateFailed;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'bClock {version} is available'**
+  String updateAvailable(String version);
+
+  /// No description provided for @updateDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get updateDownload;
+
+  /// No description provided for @updateSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this version'**
+  String get updateSkip;
+
   /// No description provided for @sectionLanguage.
   ///
   /// In en, this message translates to:

@@ -72,6 +72,11 @@ which includes when it is hidden in the menu bar or tray.
 - **Tray** — closing the window hides bClock in the system tray, so alarms,
   snooze, the timer and the stopwatch keep running. Click the tray icon to
   show it; right-click to quit. Can be turned off in Settings.
+- **New versions** — once a day bClock asks bonimba.co.il whether a newer
+  version is out, and shows a small notice with a link to the download page. It
+  sends nothing about you or your computer, never installs anything by itself,
+  and can be turned off in Settings. The Microsoft Store build leaves updates
+  to the Store.
 - **Languages** — English, Spanish, French and Hebrew (right-to-left), or follow
   the Windows language.
 - **Light and dark themes**, and a configurable first day of the week (Sunday or
@@ -139,7 +144,8 @@ and `publisher_display_name` must match the Store's *Product identity* page
 (they are placeholders until the app is registered there). The `setup.exe`
 above stays the download for GitHub releases.
 
-**Releasing.** Set `version:` in `pubspec.yaml`, then tag that commit
+**Releasing.** Set `version:` in `pubspec.yaml` and `appVersion` in
+`lib/app_version.dart` (a test compares them), then tag that commit
 `v<version>` and push the tag. The release workflow checks that the tag
 matches the pubspec, builds the installers, and publishes a GitHub
 Release with them attached. A test build takes a suffix, such as
