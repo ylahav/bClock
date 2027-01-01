@@ -24,6 +24,7 @@ files are attached to each
 | Windows 10 or 11 | `bClock-<version>-windows-x64-setup.exe` | Run it. Installs for the current user, without an admin prompt. |
 | macOS 12 or later | `bClock-<version>-macos.dmg` | Open it and drag bClock to Applications. |
 | Ubuntu 24.04 or later, Debian 13 or later (x64) | `bClock-<version>-linux-amd64.deb` | `sudo apt install ./bClock-<version>-linux-amd64.deb` |
+| Fedora (x64) | `bClock-<version>-linux-x86_64.rpm` | `sudo dnf install ./bClock-<version>-linux-x86_64.rpm` |
 
 The installers aren't code-signed yet, so the first launch needs a
 confirmation:
@@ -102,12 +103,13 @@ flutter run -d windows   # or macos, linux
 | Release build | `flutter build windows --release` (or `macos`, `linux`) |
 | Windows installer (`setup.exe`) | `.\installer\build.ps1` |
 | macOS installer (`.dmg`) | `./installer/build_dmg.sh` |
-| Linux installer (`.deb`) | `./installer/build_deb.sh` |
+| Linux installers (`.deb`, `.rpm`) | `./installer/build_deb.sh`, `./installer/build_rpm.sh` |
 
 The Windows release build lands in `build\windows\x64\runner\Release\`, and
 every installer in `dist/`, which git ignores and which keeps older versions. Each installer has to be built on its
-own system. CI builds and test-installs all three on every push to `main`
-(artifacts `bclock-setup-<sha>`, `bclock-dmg-<sha>` and `bclock-deb-<sha>`).
+own system. CI builds and test-installs them all on every push to `main`
+(artifacts `bclock-setup-<sha>`, `bclock-dmg-<sha>`, `bclock-deb-<sha>` and
+`bclock-rpm-<sha>`).
 
 **Windows installer.** [`installer/bclock.iss`](installer/bclock.iss)
 packages the release build with [Inno Setup 6](https://jrsoftware.org/isinfo.php)
@@ -123,10 +125,11 @@ the app, for both Apple silicon and Intel, in a disk image next to an
 Applications shortcut. It is only ad-hoc signed; opening without a warning
 needs an Apple Developer ID and notarization.
 
-**Linux installer.** [`installer/build_deb.sh`](installer/build_deb.sh)
-packages the app with a menu entry and icons. The package needs at least the
-library versions of the system it was built on, so CI builds it on Ubuntu
-24.04. Both scripts take `--skip-build` to reuse an existing build.
+**Linux installers.** [`installer/build_deb.sh`](installer/build_deb.sh) and
+[`installer/build_rpm.sh`](installer/build_rpm.sh) package the app with a menu
+entry and icons. The packages need at least the library versions of the
+system they were built on, so CI builds both on Ubuntu 24.04. All the shell
+scripts take `--skip-build` to reuse an existing build.
 
 **Microsoft Store package (MSIX).** `dart run msix:create --store` builds
 `bclock.msix` for upload to Partner Center; the Store signs it, which is how
@@ -138,7 +141,7 @@ above stays the download for GitHub releases.
 
 **Releasing.** Set `version:` in `pubspec.yaml`, then tag that commit
 `v<version>` and push the tag. The release workflow checks that the tag
-matches the pubspec, builds the three installers, and publishes a GitHub
+matches the pubspec, builds the installers, and publishes a GitHub
 Release with them attached. A test build takes a suffix, such as
 `1.3.0-rc.1`, and is published as a pre-release.
 

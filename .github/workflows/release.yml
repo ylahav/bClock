@@ -63,7 +63,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: bclock-{setup,deb,dmg}-*
+          pattern: bclock-{setup,deb,rpm,dmg}-*
           path: installers
           merge-multiple: true
 
@@ -79,6 +79,7 @@ jobs:
           | Windows 10 or 11 | `bClock-@VERSION@-windows-x64-setup.exe` |
           | macOS 12 or later | `bClock-@VERSION@-macos.dmg` |
           | Ubuntu 24.04 or later, Debian 13 or later (x64) | `bClock-@VERSION@-linux-amd64.deb` |
+          | Fedora (x64) | `bClock-@VERSION@-linux-x86_64.rpm` |
 
           The installers are not code-signed yet, so the first launch needs a confirmation:
 
@@ -94,5 +95,6 @@ jobs:
             "installers/bClock-$VERSION-windows-x64-setup.exe" \
             "installers/bClock-$VERSION-macos.dmg" \
             "installers/bClock-$VERSION-linux-amd64.deb" \
+            "installers/bClock-$VERSION-linux-x86_64.rpm" \
             --title "bClock $VERSION" --notes-file notes.md --generate-notes --verify-tag \
             "${prerelease[@]}"

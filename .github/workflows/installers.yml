@@ -78,14 +78,14 @@ jobs:
       - uses: actions/checkout@v4
 
       # GTK for Flutter itself; X11/XInput for the tray; GStreamer for
-      # audioplayers; the last line for the package and its check.
+      # audioplayers; the last line for the packages and their checks.
       - name: Install build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y clang cmake ninja-build pkg-config \
             libgtk-3-dev liblzma-dev libx11-dev libxi-dev \
             libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
-            dpkg-dev patchelf desktop-file-utils xvfb
+            dpkg-dev rpm patchelf desktop-file-utils xvfb
 
       - uses: subosito/flutter-action@v2
         with:
@@ -107,24 +107,50 @@ jobs:
           path: bclock-linux-x64.tar.gz
           retention-days: 14
 
-      - name: Build installer
-        run: ./installer/build_deb.sh --skip-build
+      - name: Build installers
+        run: |
+          ./installer/build_deb.sh --skip-build
+          ./installer/build_rpm.sh --skip-build
 
-      # timeout ends a healthy app with 124; anything else means it quit.
-      - name: Install, start and remove it
+      # timeout ends a healthy app with 124; anything else means it quit. The
+      # log line shows that it can draw: without graphics it keeps running.
+      - name: Install, start and remove the .deb
         run: |
           sudo apt-get install -y ./dist/*.deb
           desktop-file-validate /usr/share/applications/io.github.ylahav.bclock.desktop
           code=0
-          timeout 15 xvfb-run -a dbus-run-session -- bclock || code=$?
+          timeout 15 xvfb-run -a dbus-run-session -- bclock > run.log 2>&1 || code=$?
+          cat run.log
+          grep -q 'rendering backend' run.log
           [ "$code" -eq 124 ] || { echo "bclock exited with $code"; exit 1; }
           sudo apt-get remove -y bclock
           [ ! -e /usr/lib/bclock ]
+
+      - name: Install, start and remove the .rpm on Fedora
+        run: |
+          docker run --rm -v "$PWD/dist:/dist:ro" fedora:latest bash -ec '
+            dnf install -y /dist/*.rpm xorg-x11-server-Xvfb dbus-daemon mesa-dri-drivers
+            Xvfb :99 -screen 0 1024x768x24 &
+            sleep 2
+            code=0
+            DISPLAY=:99 timeout 15 dbus-run-session -- bclock > /tmp/run.log 2>&1 || code=$?
+            cat /tmp/run.log
+            grep -q "rendering backend" /tmp/run.log
+            [ "$code" -eq 124 ] || { echo "bclock exited with $code"; exit 1; }
+            dnf remove -y bclock
+            [ ! -e /usr/lib/bclock ]'
 
       - uses: actions/upload-artifact@v4
         with:
           name: bclock-deb-${{ github.sha }}
           path: dist/*.deb
+          if-no-files-found: error
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bclock-rpm-${{ github.sha }}
+          path: dist/*.rpm
           if-no-files-found: error
           retention-days: 14
 
