@@ -447,12 +447,18 @@ class _WorldCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
-                    PlinthText(
-                      DateFormat.MMMEd(
-                              Localizations.localeOf(context).toLanguageTag())
-                          .format(cityTime),
-                      size: PlinthSize.xs,
-                      color: 'gray',
+                    // Long dates ("Thu, Dec 31") shrink on a narrow card
+                    // instead of wrapping, which overflows it.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: PlinthText(
+                        DateFormat.MMMEd(
+                                Localizations.localeOf(context).toLanguageTag())
+                            .format(cityTime),
+                        size: PlinthSize.xs,
+                        color: 'gray',
+                        maxLines: 1,
+                      ),
                     ),
                   ],
                 ),

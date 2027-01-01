@@ -1,6 +1,7 @@
 name: bclock
 description: A minimalist clock app with analog/digital, stopwatch, world clocks, and alarms.
 publish_to: 'none'
+# Change lib/app_version.dart too (a test compares them).
 version: 1.2.2
 
 environment:
@@ -25,6 +26,7 @@ dependencies:
   path_provider: ^2.1.6
   file_selector: ^1.1.0
   ffi: ^2.2.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

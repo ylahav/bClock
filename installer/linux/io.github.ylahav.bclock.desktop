@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=bClock
+GenericName=Clock
+GenericName[es]=Reloj
+GenericName[fr]=Horloge
+GenericName[he]=שעון
+Comment=Clock, stopwatch, timer, world clocks and alarms
+Exec=bclock
+Icon=io.github.ylahav.bclock
+Terminal=false
+Categories=Utility;Clock;
+Keywords=clock;alarm;timer;stopwatch;time;
+StartupWMClass=io.github.ylahav.bclock

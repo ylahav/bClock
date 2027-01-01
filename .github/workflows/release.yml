@@ -1,37 +1,40 @@
 name: Release
 
-# Pushing a tag like v1.2.2 builds the installer and publishes a GitHub
-# Release with it attached.
+# Pushing a tag like v1.2.2 builds the Windows, Linux and macOS installers
+# and publishes a GitHub Release with them attached.
 on:
   push:
     tags: ['v*']
 
 permissions:
-  contents: write # create the release
+  contents: read
 
 env:
-  # Keep in step with ci.yml and the local toolchain (`flutter --version`).
+  # Keep in step with ci.yml, installers.yml and the local toolchain
+  # (`flutter --version`).
   FLUTTER_VERSION: 3.47.5
 
 jobs:
-  release:
-    name: Build and publish
-    runs-on: windows-latest
-    timeout-minutes: 30
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
-      # A tag that disagrees with pubspec.yaml would publish an installer
+      # A tag that disagrees with pubspec.yaml would publish installers
       # whose name and version don't match the release.
       - name: Check the tag matches the pubspec version
         id: version
-        shell: pwsh
         run: |
-          $version = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([0-9.]+)').Matches[0].Groups[1].Value
-          if ("v$version" -ne $env:GITHUB_REF_NAME) {
-            throw "Tag $env:GITHUB_REF_NAME does not match pubspec version $version."
-          }
-          "version=$version" >> $env:GITHUB_OUTPUT
+          version=$(sed -nE 's/^version:[[:space:]]*([0-9][0-9A-Za-z.-]*).*/\1/p' pubspec.yaml)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match pubspec version $version." >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - uses: subosito/flutter-action@v2
         with:
@@ -45,23 +48,53 @@ jobs:
 
       - run: flutter test
 
-      - name: Build installer
-        shell: pwsh
-        run: |
-          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
-            choco install innosetup -y --no-progress
-          }
-          ./installer/build.ps1
+  installers:
+    name: Installers
+    needs: check
+    uses: ./.github/workflows/installers.yml
+
+  publish:
+    name: Publish
+    needs: [check, installers]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bclock-{setup,deb,rpm,dmg}-*
+          path: installers
+          merge-multiple: true
 
       - name: Publish the release
-        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.check.outputs.version }}
         run: |
-          $version = '${{ steps.version.outputs.version }}'
-          $notes = "The installer is not code-signed yet, so Windows SmartScreen " +
-            "shows an `"unknown publisher`" warning: choose **More info**, then " +
-            "**Run anyway**."
-          gh release create $env:GITHUB_REF_NAME "build\installer\bClock_Setup_$version.exe" `
-            --title "bClock $version" --notes $notes --generate-notes --verify-tag
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cat > notes.md <<'NOTES'
+          | System | Download |
+          |---|---|
+          | Windows 10 or 11 | `bClock-@VERSION@-windows-x64-setup.exe` |
+          | macOS 12 or later | `bClock-@VERSION@-macos.dmg` |
+          | Ubuntu 24.04 or later, Debian 13 or later (x64) | `bClock-@VERSION@-linux-amd64.deb` |
+          | Fedora (x64) | `bClock-@VERSION@-linux-x86_64.rpm` |
+
+          The installers are not code-signed yet, so the first launch needs a confirmation:
+
+          - **Windows:** SmartScreen shows an "unknown publisher" warning. Choose **More info**, then **Run anyway**.
+          - **macOS:** open bClock once and close the warning, then choose **Open Anyway** in **System Settings > Privacy & Security**.
+          NOTES
+          sed -i "s/@VERSION@/$VERSION/g" notes.md
+          # A version with a suffix (1.3.0-rc.1) is a test build: not "latest".
+          prerelease=()
+          [[ "$VERSION" != *-* ]] || prerelease=(--prerelease)
+          # Named one by one, so a missing installer stops the release.
+          gh release create "$GITHUB_REF_NAME" \
+            "installers/bClock-$VERSION-windows-x64-setup.exe" \
+            "installers/bClock-$VERSION-macos.dmg" \
+            "installers/bClock-$VERSION-linux-amd64.deb" \
+            "installers/bClock-$VERSION-linux-x86_64.rpm" \
+            --title "bClock $VERSION" --notes-file notes.md --generate-notes --verify-tag \
+            "${prerelease[@]}"
